@@ -1,0 +1,110 @@
+<?php
+
+namespace App\View\Components;
+
+use Closure;
+use Illuminate\Contracts\View\View;
+use Illuminate\View\Component;
+
+class MainPage extends Component
+{
+    public string $url;
+
+    public function __construct(
+
+        // Slots
+        public mixed $sidebar = null,
+        public mixed $content = null,
+        public mixed $footer = null,
+        public ?bool $fullWidth = false,
+        public ?bool $withNav = false,
+        public ?string $collapseText = 'Collapse',
+        public ?string $collapseIcon = 'o-bars-3-bottom-right',
+        public ?bool $collapsible = false,
+    ) {
+        $this->url = route('toggle-sidebar', absolute: false);
+    }
+
+    public function render(): View|Closure|string
+    {
+        return <<<'HTML'
+                 <main @class(["w-full mx-auto", "max-w-screen-2xl" => !$fullWidth])>
+                    <div @class([
+                        "drawer lg:drawer-open",
+                        "drawer-end" => $sidebar?->attributes['right'],
+                        "max-sm:drawer-end" => $sidebar?->attributes['right-mobile'],
+                    ])>
+                        <input id="{{ $sidebar?->attributes['drawer'] }}" type="checkbox" class="drawer-toggle" />
+                        <div {{ $content->attributes->class(["drawer-content w-full mx-auto p-0 lg:pt-12"]) }}>
+                            <!-- MAIN CONTENT -->
+                            {{ $content }}
+                        </div>
+
+                        <!-- SIDEBAR -->
+                        @if($sidebar)
+                            <div
+                                x-data="{
+                                    collapsed: {{ session('sidebar-collapsed', 'false') }},
+                                    collapseText: '{{ $collapseText }}',
+                                    toggle() {
+                                        this.collapsed = !this.collapsed;
+                                        fetch('{{ $url }}?collapsed=' + this.collapsed);
+                                        this.$dispatch('sidebar-toggled', this.collapsed);
+                                    }
+                                }"
+
+                                @menu-sub-clicked="if(collapsed) { toggle() }"
+                                @class(["drawer-side z-20 lg:z-auto", "top-0 lg:top-[73px] lg:h-[calc(100vh-73px)]" => $withNav])
+                            >
+                                <label for="{{ $sidebar?->attributes['drawer'] }}" aria-label="close sidebar" class="drawer-overlay"></label>
+
+                                <!-- SIDEBAR CONTENT -->
+                                <div class="lg:hidden bg-base-100 h-screen"
+                                    :class="collapsed
+                                        ? '!w-[70px] [&>*_summary::after]:!hidden [&_.mary-hideable]:!hidden [&_.display-when-collapsed]:!block [&_.hidden-when-collapsed]:!hidden'
+                                        : '!w-[270px] [&>*_summary::after]:!block [&_.mary-hideable]:!block [&_.hidden-when-collapsed]:!block [&_.display-when-collapsed]:!hidden'"
+
+                                    {{
+                                        $sidebar->attributes->class([
+                                            "flex flex-col !transition-all !duration-100 ease-out overflow-x-hidden overflow-y-auto h-screen lg:pt-20",
+                                            "w-[70px] [&>*_summary::after]:hidden [&_.mary-hideable]:hidden [&_.display-when-collapsed]:block [&_.hidden-when-collapsed]:hidden" => session('mary-sidebar-collapsed') == 'true',
+                                            "w-[270px] [&>*_summary::after]:block [&_.mary-hideable]:block [&_.hidden-when-collapsed]:block [&_.display-when-collapsed]:hidden" => session('mary-sidebar-collapsed') != 'true',
+                                            "lg:h-[calc(100vh-73px)]" => $withNav
+                                        ])
+                                     }}
+                                >
+                                    <div class="flex-1 pt-12">
+                                        {{ $sidebar }}
+                                    </div>
+
+
+                                 <!-- SIDEBAR COLLAPSE -->
+                                    @if($sidebar->attributes['collapsible'])
+                                        <x-menu class="hidden !bg-inherit lg:block">
+                                            <x-menu-item
+                                                @click="toggle"
+                                                icon="{{ $sidebar->attributes['collapse-icon'] ?? $collapseIcon }}"
+                                                title="{{ $sidebar->attributes['collapse-text'] ?? $collapseText }}" />
+                                        </x-menu>
+                                    @endif
+
+
+
+
+                                </div>
+                            </div>
+                        @endif
+                        <!-- END SIDEBAR-->
+
+                    </div>
+                </main>
+
+                 <!-- FOOTER -->
+                 @if($footer)
+                    <footer {{ $footer?->attributes->class(["mx-auto w-full", "max-w-screen-2xl" => !$fullWidth ]) }}>
+                        {{ $footer }}
+                    </footer>
+                @endif
+                HTML;
+    }
+}

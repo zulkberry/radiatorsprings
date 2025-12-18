@@ -1,0 +1,67 @@
+.swiper-slide {
+    width: 1000px;
+    height: 500px;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+}
+
+.swiper-slide .icon,
+.swiper-slide .info {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.swiper-slide .info {
+    transition: transform 0.5s ease-in-out;
+    z-index: 1;
+}
+
+.swiper-slide .icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+}
+
+.swiper-slide .icon i {
+    font-size: 200px;
+    opacity: 0.7;
+}
+
+.swiper-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media screen and (max-width: 950px) {
+    .swiper {
+        width: 90%;
+    }
+}
+
+@media screen and (max-width: 700px) {
+    .swiper-slide {
+        width: 300px;
+        height: 250px;
+    }
+
+    .swiper .title {
+        font-size: 20px;
+        white-space: inherit;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media screen and (max-width: 400px) {
+    .swiper-button-next i,
+    .swiper-button-prev i {
+        color: #2b86f4;
+    }
+}
